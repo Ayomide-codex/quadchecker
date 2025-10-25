@@ -149,7 +149,7 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 	input, _ := reader.ReadString(0)
 	if input == "" {
-		fmt.Println("Nott a quad function")
+		fmt.Println("Not a quad function")
 		return
 	}
 
