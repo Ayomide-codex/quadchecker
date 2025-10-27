@@ -3,10 +3,12 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
 
+// --- QUAD FUNCTIONS --- //
 func quadA(x, y int) string {
 	if x <= 0 || y <= 0 {
 		return ""
@@ -14,9 +16,7 @@ func quadA(x, y int) string {
 	var res strings.Builder
 	for row := 1; row <= y; row++ {
 		for col := 1; col <= x; col++ {
-			if (row == 1 && col == 1) || (row == 1 && col == x) {
-				res.WriteRune('o')
-			} else if (row == y && col == 1) || (row == y && col == x) {
+			if (row == 1 && col == 1) || (row == 1 && col == x) || (row == y && col == 1) || (row == y && col == x) {
 				res.WriteRune('o')
 			} else if row == 1 || row == y {
 				res.WriteRune('-')
@@ -46,9 +46,7 @@ func quadB(x, y int) string {
 				res.WriteRune('\\')
 			} else if row == y && col == x {
 				res.WriteRune('/')
-			} else if row == 1 || row == y {
-				res.WriteRune('*')
-			} else if col == 1 || col == x {
+			} else if row == 1 || row == y || col == 1 || col == x {
 				res.WriteRune('*')
 			} else {
 				res.WriteRune(' ')
@@ -66,16 +64,24 @@ func quadC(x, y int) string {
 	var res strings.Builder
 	for row := 1; row <= y; row++ {
 		for col := 1; col <= x; col++ {
-			if row == 1 && (col == 1 || col == x) {
-				res.WriteRune('A')
-			} else if row == y && (col == 1 || col == x) {
-				res.WriteRune('C')
-			} else if row == 1 || row == y {
-				res.WriteRune('B')
-			} else if col == 1 || col == x {
-				res.WriteRune('B')
-			} else {
-				res.WriteRune(' ')
+			if row == 1 { // Top row
+				if col == 1 || col == x {
+					res.WriteRune('A')
+				} else {
+					res.WriteRune('B')
+				}
+			} else if row == y { // Bottom row
+				if col == 1 || col == x {
+					res.WriteRune('C')
+				} else {
+					res.WriteRune('B')
+				}
+			} else { // Middle rows
+				if col == 1 || col == x {
+					res.WriteRune('B')
+				} else {
+					res.WriteRune(' ')
+				}
 			}
 		}
 		res.WriteRune('\n')
@@ -90,13 +96,9 @@ func quadD(x, y int) string {
 	var res strings.Builder
 	for row := 1; row <= y; row++ {
 		for col := 1; col <= x; col++ {
-			if row == 1 && col == 1 {
+			if (row == 1 && col == 1) || (row == y && col == 1) {
 				res.WriteRune('A')
-			} else if row == 1 && col == x {
-				res.WriteRune('C')
-			} else if row == y && col == 1 {
-				res.WriteRune('A')
-			} else if row == y && col == x {
+			} else if (row == 1 && col == x) || (row == y && col == x) {
 				res.WriteRune('C')
 			} else if row == 1 || row == y {
 				res.WriteRune('B')
@@ -121,14 +123,12 @@ func quadE(x, y int) string {
 			if row == 1 && col == 1 {
 				res.WriteRune('A')
 			} else if row == 1 && col == x {
-				res.WriteRune('A')
+				res.WriteRune('C')
 			} else if row == y && col == 1 {
 				res.WriteRune('C')
 			} else if row == y && col == x {
-				res.WriteRune('C')
-			} else if row == 1 || row == y {
-				res.WriteRune('B')
-			} else if col == 1 || col == x {
+				res.WriteRune('A')
+			} else if row == 1 || row == y || col == 1 || col == x {
 				res.WriteRune('B')
 			} else {
 				res.WriteRune(' ')
@@ -139,6 +139,7 @@ func quadE(x, y int) string {
 	return res.String()
 }
 
+// --- HELPER: Detect width and height --- //
 func getDimensions(input string) (int, int) {
 	lines := strings.Split(strings.TrimRight(input, "\n"), "\n")
 	height := len(lines)
@@ -149,10 +150,13 @@ func getDimensions(input string) (int, int) {
 	return width, height
 }
 
+// --- MAIN FUNCTION --- //
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-	input, _ := reader.ReadString(0)
-	if input == "" {
+	data, _ := io.ReadAll(reader)
+	input := string(data)
+
+	if strings.TrimSpace(input) == "" {
 		fmt.Println("Not a quad function")
 		return
 	}
@@ -173,7 +177,7 @@ func main() {
 
 	var matches []string
 	for name, pattern := range quads {
-		if pattern == input {
+		if input == pattern {
 			matches = append(matches, fmt.Sprintf("[%s] [%d] [%d]", name, x, y))
 		}
 	}
