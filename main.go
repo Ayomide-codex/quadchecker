@@ -38,10 +38,14 @@ func quadB(x, y int) string {
 	var res strings.Builder
 	for row := 1; row <= y; row++ {
 		for col := 1; col <= x; col++ {
-			if row == 1 && (col == 1 || col == x) {
+			if row == 1 && col == 1 {
 				res.WriteRune('/')
-			} else if row == y && (col == 1 || col == x) {
+			} else if row == 1 && col == x {
 				res.WriteRune('\\')
+			} else if row == y && col == 1 {
+				res.WriteRune('\\')
+			} else if row == y && col == x {
+				res.WriteRune('/')
 			} else if row == 1 || row == y {
 				res.WriteRune('*')
 			} else if col == 1 || col == x {
